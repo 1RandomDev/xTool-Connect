@@ -127,6 +127,7 @@ interface LoadedJob {
 interface SessionEvents {
     snapshot: [DeviceSnapshot];
     notice: [Notice];
+    jobUploaded: [JobSummary, GcodeProfile];
 }
 
 /** Measures how long a job has been running, without pauses. */
@@ -699,6 +700,7 @@ export class DeviceSession extends EventEmitter<SessionEvents> {
         }
 
         this.job = { summary, profile };
+        this.emit('jobUploaded', summary, profile);
         // filetype=1 sets the state to IDLE; there is no message if it already was IDLE
         this.setState('idle', true);
 

@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     desktopNotifications: true,
     confirmStart: true,
     fixModalLines: true,
+    homeAssistantWebhookUrl: '',
 };
 
 const NUMBER_LIMITS: Partial<Record<keyof AppSettings, [number, number]>> = {

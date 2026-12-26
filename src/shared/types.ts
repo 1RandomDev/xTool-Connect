@@ -159,6 +159,8 @@ export interface AppSettings {
     confirmStart: boolean;
     /** Rewrite lines that start with Y, F or S, which the firmware would ignore. */
     fixModalLines: boolean;
+    /** Webhook of the xTool integration in Home Assistant, or empty. */
+    homeAssistantWebhookUrl: string;
 }
 
 export interface DeviceInfo {

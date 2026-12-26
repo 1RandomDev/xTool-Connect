@@ -74,6 +74,11 @@ LightBurn always uses absolute coordinates for a Cubiio 2; "Start From" and "Job
 ### Uploading saved files
 Instead of sending jobs directly, you can save the G-code in LightBurn ("Save GCode", or "Save Cubiio file") and upload the file in the app. Additionally there are two watched files that automatically trigger an upload when overwritten: `upload.gcode` and `upload.cub` in `%AppData%\xTool-Connect\` (Windows) or `~/.local/share/xTool-Connect/` (Linux). Navigate to the file and click overwrite (the path will be remembered for the next time).
 
+## Home Assistant Integration
+When using the [HomeAssistant xTool integration](https://github.com/1RandomDev/homeassistant-xtool), xTool Connect can send its analysis of an uploaded job to HomeAssistant. Since the device does not report a usable progress, this is necessary in order to accurately show the current progress and time remaining.
+
+Copy the webhook URL from the options of the integration in Home Assistant to "Home Assistant webhook URL" in the settings of the app.
+
 ## Development
 Requires Node.js 22.18 or newer.
 ```bash
@@ -86,6 +91,7 @@ npm run dist       # Build the Windows and Linux packages
 The app is built with Electron, TypeScript, Svelte 5 and electron-vite:
 - `src/main/device/` talks to the device. `session.ts` keeps the device state, `gcode.ts` analyzes jobs, `lightburn.ts` converts LightBurn files and `progress.ts` estimates the progress.
 - `src/main/cubiio-bridge.ts` and `src/main/grbl-bridge.ts` emulate the devices for LightBurn.
+- `src/main/home-assistant.ts` sends job data to Home Assistant.
 - `src/preload/` exposes the API defined in `src/shared/api.ts` to the renderer.
 - `src/renderer/` contains the user interface.
 

@@ -1,4 +1,4 @@
-import { BrowserWindow, Notification, app, dialog, ipcMain, shell } from 'electron';
+import { BrowserWindow, Notification, app, dialog, ipcMain, net, shell } from 'electron';
 import { existsSync, watch, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import icon from '../../resources/icon.png?asset';
@@ -9,6 +9,7 @@ import { isLightBurnFrame, wrapLightBurnFrame } from './device/lightburn.ts';
 import { DeviceSession } from './device/session.ts';
 import { scanDevices } from './discovery.ts';
 import { GrblBridge } from './grbl-bridge.ts';
+import { sendJob, testWebhook } from './home-assistant.ts';
 import { SettingsStore, getConfigDir } from './settings.ts';
 import { scanWifiNetworks, setupWifi } from './wifi-setup.ts';
 
@@ -273,6 +274,19 @@ function watchUploadFile(name: string): void {
     });
 }
 
+/** Uses the network stack of Chromium, which accepts certificates that are trusted by the system. */
+const fetchWithSystemCertificates = (url: string, init: RequestInit) => net.fetch(url, init);
+
+async function checkWebhook(url: string): Promise<void> {
+    if (!url) return;
+    const result = await testWebhook(fetchWithSystemCertificates, url);
+    sendNotice(
+        result.ok
+            ? { level: 'success', title: 'Connected to Home Assistant', message: 'Uploaded jobs will be reported from now on.' }
+            : { level: 'error', title: 'Home Assistant not connected', message: result.error },
+    );
+}
+
 function canceled(): Result {
     return { ok: false, error: '' };
 }
@@ -280,8 +294,10 @@ function canceled(): Result {
 const handlers: InvokeApi = {
     getSettings: async () => settings.get(),
     saveSettings: async patch => {
+        const previousWebhookUrl = settings.get().homeAssistantWebhookUrl;
         const updated = settings.update(patch);
         updateBridges(updated);
+        if (updated.homeAssistantWebhookUrl !== previousWebhookUrl) void checkWebhook(updated.homeAssistantWebhookUrl);
         return updated;
     },
 
@@ -371,6 +387,12 @@ if (!app.requestSingleInstanceLock()) {
             if (snapshot.alarm === null) closeAlarmNotifications();
         });
         session.on('notice', sendNotice);
+        session.on('jobUploaded', async (summary, profile) => {
+            const url = settings.get().homeAssistantWebhookUrl;
+            if (!url) return;
+            const result = await sendJob(fetchWithSystemCertificates, url, summary, profile);
+            if (!result.ok) sendNotice({ level: 'warning', title: 'Job not sent to Home Assistant', message: result.error });
+        });
 
         mainWindow = createWindow();
         for (const name of WATCHED_FILES) watchUploadFile(name);
