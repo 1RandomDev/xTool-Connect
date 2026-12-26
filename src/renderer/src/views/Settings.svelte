@@ -154,7 +154,7 @@
         <input id="webhookUrl" class="field wide" type="url" autocomplete="off" spellcheck="false" placeholder="http://homeassistant.local:8123/api/webhook/…"
             value={app.homeAssistantWebhookUrl} onchange={e => saveApp({ homeAssistantWebhookUrl: e.currentTarget.value.trim() })}
             onkeydown={e => e.key === 'Enter' && e.currentTarget.blur()} />
-        <a class="muted small">
+        <p class="muted small">
             Send analysis results of uploaded jobs to the <a href="https://github.com/1RandomDev/homeassistant-xtool">HomeAssistant xTool integration</a> in order to show their progress and time remaining.
         </p>
     {/if}
