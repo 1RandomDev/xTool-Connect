@@ -1,26 +1,33 @@
 {
   "name": "xtool-connect",
-  "version": "1.0.0",
-  "description": "",
+  "version": "2.0.0",
+  "description": "WiFi control for the xTool D1 Pro laser engraver",
   "homepage": "https://github.com/1RandomDev/xTool-Connect",
   "keywords": [],
   "author": "1RandomDev",
   "license": "GPL-3.0",
-  "main": "main/app.js",
+  "main": "out/main/index.js",
   "scripts": {
-    "start": "DEBUG_MODE=true electron main/app.js",
-    "dist": "electron-builder --win --linux"
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && svelte-check --tsconfig ./tsconfig.web.json --fail-on-warnings",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.ts\"",
+    "dist": "npm run build && electron-builder --win --linux"
   },
   "build": {
     "productName": "xTool Connect",
     "appId": "xtool-connect",
+    "directories": {
+      "buildResources": "resources"
+    },
     "files": [
-      "icon.png",
-      "main/**/*",
-      "renderer/**/*"
+      "out/**/*",
+      "resources/**/*"
     ],
     "linux": {
       "category": "Utility",
+      "icon": "resources/icon.png",
       "target": [
         "AppImage",
         "tar.gz"
@@ -28,6 +35,7 @@
       "artifactName": "${productName}-${version}-linux.${ext}"
     },
     "win": {
+      "icon": "resources/icon.png",
       "target": [
         "nsis",
         "zip"
@@ -36,13 +44,21 @@
     },
     "nsis": {
       "oneClick": false
-    }
-  },
-  "dependencies": {
-    "ws": "^8.19.0"
+    },
+    "asarUnpack": [
+      "resources/**"
+    ]
   },
   "devDependencies": {
-    "electron": "^40.4.1",
-    "electron-builder": "^26.7.0"
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^24.19.5",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5"
   }
 }
